@@ -1,0 +1,83 @@
+# Visual Studio specific files
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.env
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr]m64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+out/
+build/
+
+# C++ cache files
+ipch/
+*.aps
+*.ncb
+*.opendb
+*.opensdf
+*.sdf
+*.cachefile
+*.VC.db
+*.VC.VC.opendb
+
+# Visual Studio profiler files
+*.psess
+*.vsp
+*.vspx
+*.sap
+*.e2e
+
+# Visual Studio add-ins
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings
+
+# CMake specific files
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+*.cmake
+compile_commands.json
+
+# Compiled object files and libraries
+*.d
+*.slo
+*.lo
+*.o
+*.obj
+*.gch
+*.pch
+*.so
+*.dylib
+*.dll
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# macOS specific files
+.DS_Store
+
+# VS Code specific files
+.vscode/
+
+# Python compiled files (if Python is used in conjunction with C++)
+*.pyc
