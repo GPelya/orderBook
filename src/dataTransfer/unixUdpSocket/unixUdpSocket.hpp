@@ -129,6 +129,7 @@ namespace DataTransfer::UnixSocketUdp{
         }
 
     private:
+
         using Socket::Socket;
     };
 
