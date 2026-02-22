@@ -20,3 +20,9 @@ target_include_directories(server PRIVATE src)
 
 target_link_libraries(orderBook PRIVATE Boost::container absl::flat_hash_map)
 target_link_libraries(client PRIVATE Boost::container)
+
+option(BUILD_TESTING "Build the tests" ON)
+
+if(BUILD_TESTING)
+  add_subdirectory(test)
+endif()
