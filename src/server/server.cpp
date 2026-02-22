@@ -7,7 +7,7 @@
 #include "util/mmapFile.hpp"
 #include "util/monotonicTimer.hpp"
 #include "data.hpp"
-#include "dataTransfer/dataTransfer.hpp"
+#include "dataTransfer/dataTransferInterface.hpp"
 #include "dataTransfer/unixUdpSocket/unixUdpSocket.hpp"
 #include "protocol/protocol.hpp"
 

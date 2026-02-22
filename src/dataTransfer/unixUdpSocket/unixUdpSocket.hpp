@@ -6,7 +6,7 @@
 #include <poll.h>
 #include <arpa/inet.h>
 
-#include "dataTransfer/dataTransfer.hpp"
+#include "dataTransfer/dataTransferInterface.hpp"
 
 namespace DataTransfer::UnixSocketUdp{
 
@@ -14,14 +14,14 @@ namespace DataTransfer::UnixSocketUdp{
     {
     public:
 
-        Socket(Socket&& client)
+        Socket(Socket&& client) noexcept
             :m_sockFd(client.m_sockFd), m_socketAddr(client.m_socketAddr)
         {
             client.m_sockFd = -1;
             client.m_socketAddr = {};
         }
 
-        Socket& operator=(Socket&& client)
+        Socket& operator=(Socket&& client) noexcept
         {
             if (this != &client)
             {
@@ -37,12 +37,12 @@ namespace DataTransfer::UnixSocketUdp{
             return *this;
         }
 
-        ~Socket()
+        ~Socket() noexcept
         {
             close();
         }
 
-        void close()
+        void close() noexcept
         {
             if(m_sockFd != -1){
                 ::close(m_sockFd);
@@ -60,9 +60,13 @@ namespace DataTransfer::UnixSocketUdp{
         Socket& operator =(const Socket&) = delete;
 
         int m_sockFd = -1;
+
         sockaddr_in m_socketAddr {
             .sin_family = AF_INET,
-            .sin_addr = {.s_addr =INADDR_ANY}};
+            .sin_port = 0,
+            .sin_addr = {.s_addr = INADDR_ANY},
+            .sin_zero = {0}
+        };
     };
 
     class ClientSocket : public Socket
@@ -79,7 +83,7 @@ namespace DataTransfer::UnixSocketUdp{
 
             sockaddr_in addr{};
             addr.sin_family = AF_INET;
-            addr.sin_port = htons(8080);
+            addr.sin_port = htons(port);
             addr.sin_addr.s_addr = inet_addr(hostIp);
 
             return ClientSocket{sockFd, addr};
@@ -99,7 +103,7 @@ namespace DataTransfer::UnixSocketUdp{
         {
             if (timeout.count() > 0)
             {
-                pollfd pfd{.fd = m_sockFd, .events = POLLIN};
+                pollfd pfd{.fd = m_sockFd, .events = POLLIN, .revents = {}};
                 const int ret = poll(&pfd, 1, timeout.count());
 
                 if (ret == 0)
@@ -170,7 +174,7 @@ namespace DataTransfer::UnixSocketUdp{
         {
             if (timeout.count() > 0)
             {
-                pollfd pfd{.fd = m_sockFd, .events = POLLIN};
+                pollfd pfd{.fd = m_sockFd, .events = POLLIN, .revents = {}};
                 const int ret = poll(&pfd, 1, timeout.count());
 
                 if (ret == 0)

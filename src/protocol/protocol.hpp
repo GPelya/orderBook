@@ -3,10 +3,13 @@
 #include <thread>
 #include <cstring>
 
-#include "dataTransfer/dataTransfer.hpp"
+#include "dataTransfer/dataTransferInterface.hpp"
+// #include "util/busyWait.hpp"
 
 namespace Protocol
 {
+    // no good
+
     using EmptyResult = typename DataTransfer::EmptyResult;
 
     auto processingData(DataTransfer::CClient auto& client, auto&& processFn) -> EmptyResult
@@ -21,7 +24,7 @@ namespace Protocol
             })
             .and_then([&](size_t&&)-> EmptyResult{
 
-                uint64_t dataLength = std::bit_cast<uint64_t>(bufferLen);
+                const uint64_t dataLength = std::bit_cast<uint64_t>(bufferLen);
 
                 std::cout << "Received dataLength: " << dataLength << std::endl;
 
@@ -30,7 +33,6 @@ namespace Protocol
                 std::cout << "Start receiving..." << std::endl;
 
                 auto result = MonotonicTimer<>::measure("Receive data", [&]() -> EmptyResult{
-                    ssize_t received  = {};
                     do
                     {
                         std::array<std::byte, MTU> buffer{};
@@ -41,28 +43,18 @@ namespace Protocol
                             const auto stopMark = std::string_view("Stop!");
                             const bool isStop = (size == stopMark.size())
                                 && std::string_view((const char*)buffer.data(), size) == stopMark;
-                            if (isStop)
-                            {
-                                return false;
-                            }
+
+                            if (isStop)  return false;
 
                             dataReceived += size;
 
-
-                            //client.send()
+                            processFn(std::span(buffer.data(), size));
 
                             return true;
                         });
 
-                        if (!result)
-                        {
-                            return std::unexpected(result.error());
-                        }
-
-                        if (!result.value())
-                        {
-                            return {};
-                        }
+                        if (!result) return std::unexpected(result.error());
+                        if (!result.value()) return {};
 
                     } while (true);
 
@@ -76,17 +68,6 @@ namespace Protocol
                 return result;
             });
     }
-
-
-    void busyWait(std::chrono::nanoseconds interval) {
-        auto start = std::chrono::steady_clock::now();
-        while (std::chrono::steady_clock::now() - start < interval) {
-            #if defined(__x86_64__)
-                __builtin_ia32_pause();
-            #endif
-        }
-    }
-
 
     auto sendAllData(DataTransfer::CServer auto& server, std::span<const std::byte> data) -> EmptyResult
     {
@@ -121,10 +102,7 @@ namespace Protocol
                             return {};
                         });
 
-                    if (!result)
-                    {
-                        return result;
-                    }
+                    if (!result) return result;
 
                     // busyWait(std::chrono::microseconds{30});
                     // std::this_thread::sleep_for(std::chrono::seconds{0});

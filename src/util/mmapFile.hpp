@@ -32,6 +32,9 @@ struct MmapFile
             return std::nullopt;
         }
 
+        // no effect !
+        // madvise(addr, length, MADV_SEQUENTIAL | MADV_WILLNEED);
+
         return MmapFile(length, addr, fd);
     }
 
