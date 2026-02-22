@@ -3,10 +3,13 @@
 #include <tuple>
 #include <variant>
 
+// metadata helpers
 namespace Meta {
 
+    // helper to use std::visit by one set of lambdas
     template<class... Ts> struct Overloaded : Ts... { using Ts::operator()...; };
 
+    // tuple to variant
     template <typename Tuple>
     struct ToPointerVariant;
 

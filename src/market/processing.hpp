@@ -12,6 +12,7 @@ namespace Market
 {
     using namespace Itch50;
 
+    // All suported ITCH message types
     using ItchMessageTypes = std::tuple<
         AddOrder,
         AddOrderMPID,
@@ -21,8 +22,10 @@ namespace Market
         OrderDelete,
         OrderReplace>;
 
+    // Variant for ItchMessage(one of all) + one default std::monostate type
     using ItchMessage = typename Meta::ToPointerVariant<ItchMessageTypes>::type;
 
+    // Create the variant ItchMessage according the BaseOrder::messageType value
     template <typename... Ts>
     ItchMessage getItchMessage(const BaseOrder* ptr, std::tuple<Ts...>) {
         ItchMessage result = std::monostate{};
@@ -30,6 +33,7 @@ namespace Market
         return result;
     }
 
+    // classic parse and send to the marketState (order book) the BaseOrder message (just switch)
     void classicSwitchProcessing(const BaseOrder* baseOrderPtr, CMarketState auto& marketState)
     {
         const unsigned char messageType = std::byteswap(baseOrderPtr->messageType);
@@ -107,6 +111,7 @@ namespace Market
         }
     }
 
+    // modern way parse and send to the marketState (order book) the BaseOrder message (use visit, variant, overloaded and so on)
     void modernWayProcessing(const BaseOrder* baseOrderPtr, CMarketState auto& marketState)
     {
         const auto itchMessage = getItchMessage(baseOrderPtr, ItchMessageTypes{});
@@ -207,12 +212,16 @@ namespace Market
     [Timer] Iterate all data: 5268 ms
     [Timer] Iterate all data: 5283 ms
     */
+
+    // Use modern or classic way - according to the performance measurements - it does not matter. Both these cases work for the same time.
+    // see the performance measurement data above
     static constexpr auto useModernWay = true;
 
 
+    // pars the raw data and build the marketState (order book)
     void processing(std::span<const std::byte> buffer, CMarketState auto& marketState)
     {
-        const std::byte* packagePtr = buffer.data() + 2u;
+        const std::byte* packagePtr = buffer.data();
         const BaseOrder* baseOrderPtr = reinterpret_cast<const BaseOrder*>(packagePtr);
 
         if constexpr (useModernWay)

@@ -2,6 +2,7 @@
 
 #include <chrono>
 
+// Wait without locks
 void busyWait(std::chrono::nanoseconds interval) {
     auto start = std::chrono::steady_clock::now();
     while (std::chrono::steady_clock::now() - start < interval) {

@@ -4,6 +4,7 @@
 #include <chrono>
 #include <string_view>
 
+// Measure and print time interval (RAII or lambda)
 template <typename T = std::chrono::milliseconds>
 class MonotonicTimer {
 public:
@@ -12,6 +13,7 @@ public:
           m_start(std::chrono::steady_clock::now())
     {}
 
+    // Measure time of lambda calling
     static decltype(auto) measure(std::string_view name, auto&& func) {
         MonotonicTimer<T> t(name);
         return func();

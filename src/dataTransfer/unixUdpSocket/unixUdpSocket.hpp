@@ -10,6 +10,7 @@
 
 namespace DataTransfer::UnixSocketUdp{
 
+    // Base class for UNIX socket (client and server)
     class Socket
     {
     public:
@@ -69,6 +70,7 @@ namespace DataTransfer::UnixSocketUdp{
         };
     };
 
+    // Client socket - a factory and send/receive implementation
     class ClientSocket : public Socket
     {
     public:
@@ -133,6 +135,8 @@ namespace DataTransfer::UnixSocketUdp{
         using Socket::Socket;
     };
 
+
+    // Server socket - a factory and send/receive implementation
     struct ServerSocket : public Socket
     {
     public:

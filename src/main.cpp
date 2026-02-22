@@ -31,6 +31,8 @@
 
 int main() {
 
+    // from https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/
+    // 2GB - 69'292'047 ITCH packages
     const char* filepath = "07302019.NASDAQ_ITCH50";
     auto mmapFile = MmapFile::create(filepath);
     if (!mmapFile)
@@ -54,8 +56,10 @@ int main() {
 
     std::cout << "Address: " << data.data() << std::endl;
 
-    Range<> packegLen;
+    // max and min size of ITCH50 package
+    Range<> packageLen;
 
+    // count packages in the file
     size_t count = 0;
 
     // Address: 0x713c2de00000
@@ -126,25 +130,41 @@ int main() {
 // 30.860249000 seconds user
 // 0.438378000 seconds sys
 
+/*
 
-    Market::OrderBook marketState;
+    Address: 0x7d7ac9600000
+    Warning: Incomplete packet at the end of file.
+    [Timer] Iterate all data: 27725 ms
+    Count of packet: 69292047
+    Min len: 12 Max len: 50
+    Max items in order bool: 1792978
+    -------
+    2'499'262 packages per sec
+*/
+
+    // Order book with all stocks
+    Market::OrderBook orderBook;
 
     MonotonicTimer<>::measure("Iterate all data", [&](){
         std::span<const std::byte> buffer = data;
+
+        // foreach ITCH packages from the fle
         while (buffer.size() >= 3) {
             const uint16_t len = std::byteswap(*reinterpret_cast<const uint16_t*>(buffer.data()));
 
             // std::unique_lock lock(mutex);
             // std::this_thread::sleep_for(std::chrono::milliseconds(1));
 
-            packegLen.update(len);
+            // collect statistic of package size
+            packageLen.update(len);
 
             if (2u + len > buffer.size()) {
                 std::cout << "Warning: Incomplete packet at the end of file.\n";
                 break;
             }
 
-            Market::processing(buffer, marketState);
+            // build the order book, skeep two firs byte of the package size
+            Market::processing(buffer.subspan(2, len), orderBook);
 
             //std::cout << "Len: " << len << "\n";
 
@@ -169,8 +189,8 @@ int main() {
 
     std::cout << "Count of packet: " << count << std::endl;
 
-    std::cout << "Min len: " << packegLen.min << " Max len: " << packegLen.max << std::endl;
-    std::cout << "Max items in order bool: " <<  marketState.getMaxMapSize() << std::endl;
+    std::cout << "Min len: " << packageLen.min << " Max len: " << packageLen.max << std::endl;
+    std::cout << "Max items in order bool: " <<  orderBook.getMaxMapSize() << std::endl;
 
     return 0;
 }

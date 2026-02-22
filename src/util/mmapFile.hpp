@@ -9,6 +9,7 @@
 #include <span>
 #include <unistd.h>
 
+// file to mem (unix api)
 struct MmapFile
 {
     static std::optional<MmapFile> create(const char* fileName){

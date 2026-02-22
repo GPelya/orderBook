@@ -2,16 +2,20 @@
 
 #include <cstdint>
 
+// https://www.nasdaqtrader.com/content/technicalsupport/specifications/dataproducts/NQTVITCHSpecification.pdf
+
+// Data structures from the ITCH v5.0 specification
 namespace Itch50
 {
     struct [[gnu::packed]] BaseOrder
     {
-        char messageType;
-        uint16_t stockLocate;
-        uint16_t trackingNumber;
+        char messageType;           // see SIGNATURE
+        uint16_t stockLocate;       // stock
+        uint16_t trackingNumber;    // inner - dont use
         uint8_t timestamp[6];
     };
 
+    // add new
     struct [[gnu::packed]] AddOrder : BaseOrder{
         static constexpr auto SIGNATURE = 'A';
 
@@ -22,6 +26,7 @@ namespace Itch50
         uint32_t price;
     };
 
+    // add new with a known owner
     struct [[gnu::packed]] AddOrderMPID : BaseOrder {
         static constexpr auto SIGNATURE = 'F';
 
@@ -33,6 +38,7 @@ namespace Itch50
         char attribution[4];
     };
 
+    // executed the order
     struct [[gnu::packed]] OrderExecuted : BaseOrder {
         static constexpr auto SIGNATURE = 'E';
 
@@ -41,7 +47,7 @@ namespace Itch50
         uint64_t matchNumber;
     };
 
-
+    // executed the order with a different price
     struct [[gnu::packed]] OrderExecutedWithPrice : BaseOrder{
         static constexpr auto SIGNATURE = 'C';
 
@@ -52,6 +58,7 @@ namespace Itch50
         uint32_t executionPrice;
     };
 
+    // cancel the order by trader (may be partial cancellation, see canceledShares)
     struct [[gnu::packed]] OrderCancel : BaseOrder {
         static constexpr auto SIGNATURE = 'X';
 
@@ -59,12 +66,14 @@ namespace Itch50
         uint32_t canceledShares;
     };
 
+    // delete order
     struct [[gnu::packed]] OrderDelete : BaseOrder {
         static constexpr auto SIGNATURE = 'D';
 
         uint64_t orderReference;
     };
 
+    // remove old add new
     struct [[gnu::packed]] OrderReplace : BaseOrder {
         static constexpr auto SIGNATURE = 'U';
 
